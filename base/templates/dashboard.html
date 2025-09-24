@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h1>¡Hola, {{ usuario.nombre|capitalize }}!</h1>
+
+    <!-- Formulario para agregar nueva cita -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form action="/citas/agregar" method="POST">
+                <div class="mb-3">
+                    <label for="cita" class="form-label">Agregar nueva cita:</label>
+                    <textarea name="cita" id="cita" class="form-control" rows="2" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-success">Agregar Cita</button>
+            </form>
+        </div>
+    </div>
+
+    <h2>Mis Citas Favoritas</h2>
+    <div class="row">
+        {% if citas_favoritas and citas_favoritas|length > 0 %}
+            {% for cita in citas_favoritas %}
+            <div class="col-md-6 mb-4">
+                <div class="card h-100 shadow-sm border-success">
+                    <div class="card-body">
+                        <p class="card-text">"{{ cita.cita }}"</p>
+                        <p class="text-muted small">Publicado el: {{ cita.creado_en | format_date }}</p>
+                        <hr>
+                        <a href="/citas/quitar_favorito/{{ cita.id }}" class="btn btn-outline-danger btn-sm">Quitar de Favoritos</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+        <div class="col-12">
+            <p class="alert alert-info">No tienes citas favoritas aún.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <h2>Otras Citas Disponibles</h2>
+    <div class="row">
+        {% for cita in citas %}
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <p class="card-text">"{{ cita.cita }}"</p>
+                    <p class="text-muted small">Publicado el: {{ cita.creado_en | format_date }}</p>
+                    <hr>
+                    <a href="/citas/agregar_favorito/{{ cita.id }}" class="btn btn-primary btn-sm me-2">Añadir a Favoritos</a>
+                    {% if cita.autor_id == session['usuario_id'] %}
+                    <a href="/citas/editar/{{ cita.id }}" class="btn btn-warning btn-sm me-2">Editar</a>
+                    <a href="/citas/borrar/{{ cita.id }}" class="btn btn-danger btn-sm">Borrar</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <p class="alert alert-info">No hay citas disponibles para mostrar.</p>
+        </div>
+        {% endfor %}
+    </div>
+{% endblock %}
